@@ -101,7 +101,7 @@ pub const FrameT = CoroT.fromFunc;
 /// Allocate a stack suitable for coroutine usage.
 /// Caller is responsible for freeing memory.
 pub fn stackAlloc(allocator: std.mem.Allocator, size: ?usize) !StackT {
-    return try allocator.alignedAlloc(u8, stack_alignment, size orelse default_stack_size);
+    return try allocator.alignedAlloc(u8, std.mem.Alignment.fromByteUnits(stack_alignment), size orelse default_stack_size);
 }
 
 /// True if within a coroutine, false if at top-level.
@@ -209,7 +209,7 @@ const Coro = struct {
         return self;
     }
 
-    fn runcoro(from: *base.Coro, this: *base.Coro) callconv(.C) noreturn {
+    fn runcoro(from: *base.Coro, this: *base.Coro) callconv(.c) noreturn {
         const from_coro: *Coro = @fieldParentPtr("impl", from);
         const this_coro: *Coro = @fieldParentPtr("impl", this);
         if (debug_log_level >= 3) {
