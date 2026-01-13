@@ -96,6 +96,16 @@ pub fn xasync(func: anytype, args: anytype, stack: anytype) !FrameT(func, .{ .Ar
     return FrameType.wrap(frame);
 }
 
+pub fn xasync_suspended(func: anytype, args: anytype, stack: anytype) !FrameT(func, .{ .ArgsT = @TypeOf(args) }) {
+    const stack_info = try getStack(stack);
+    const FrameType = CoroT.fromFunc(func, .{
+        .ArgsT = @TypeOf(args),
+    });
+    const framet = try FrameType.init(args, stack_info.stack, stack_info.owned);
+    const frame = framet.frame();
+    return FrameType.wrap(frame);
+}
+
 pub const FrameT = CoroT.fromFunc;
 
 /// Allocate a stack suitable for coroutine usage.
