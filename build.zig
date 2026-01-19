@@ -25,6 +25,20 @@ pub fn build(b: *std.Build) !void {
         .optimize = optimize,
     });
 
+    // Add architecture-specific assembly file for stack swap
+    const asm_source: ?std.Build.LazyPath = switch (target.result.cpu.arch) {
+        .aarch64 => b.path("src/asm/coro_aarch64.s"),
+        .x86_64 => switch (target.result.os.tag) {
+            .windows => b.path("src/asm/coro_x86_64_windows.s"),
+            else => b.path("src/asm/coro_x86_64.s"),
+        },
+        .riscv64 => b.path("src/asm/coro_riscv64.s"),
+        else => null,
+    };
+    if (asm_source) |src| {
+        coro.addAssemblyFile(src);
+    }
+
     {
         const coro_test = b.addTest(.{
             .name = "corotest",

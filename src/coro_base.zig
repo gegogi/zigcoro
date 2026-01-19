@@ -5,31 +5,26 @@ const Error = @import("coro.zig").Error;
 const ArchInfo = struct {
     num_registers: usize,
     jump_idx: usize,
-    assembly: []const u8,
 };
 
 const arch_info: ArchInfo = switch (builtin.cpu.arch) {
     .aarch64 => .{
         .num_registers = 20,
         .jump_idx = 19,
-        .assembly = @embedFile("asm/coro_aarch64.s"),
     },
     .x86_64 => switch (builtin.os.tag) {
         .windows => .{
             .num_registers = 32,
             .jump_idx = 30,
-            .assembly = @embedFile("asm/coro_x86_64_windows.s"),
         },
         else => .{
             .num_registers = 8,
             .jump_idx = 6,
-            .assembly = @embedFile("asm/coro_x86_64.s"),
         },
     },
     .riscv64 => .{
         .num_registers = 25,
         .jump_idx = 24,
-        .assembly = @embedFile("asm/coro_riscv64.s"),
     },
     else => @compileError("Unsupported cpu architecture"),
 };
@@ -37,9 +32,6 @@ const arch_info: ArchInfo = switch (builtin.cpu.arch) {
 pub const stack_alignment = 16;
 
 extern fn libcoro_stack_swap(current: *Coro, target: *Coro) void;
-comptime {
-    asm (arch_info.assembly);
-}
 
 pub const Coro = packed struct {
     stack_pointer: [*]u8,
